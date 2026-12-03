@@ -1,42 +1,57 @@
-## How do we compute the sequencing saturation?
+# Methodology
 
-### 1. Chao Estimator approach (best practise)
+methurator first extracts per-CpG read coverage from the BAM file with
+[MethylDackel](https://github.com/dpryan79/MethylDackel). Only the **coverage**
+is used, never the methylation level, so the estimate does not depend on the
+conversion chemistry (bisulfite, enzymatic, TAPS or Illumina 5-Base). See
+[Supported data](index.md#supported-data).
 
-**methurator gt-estimator** uses an approach developed in 2018 by [Chao Deng et al](https://arxiv.org/abs/1607.02804) and further implemented in [preseqR](https://github.com/smithlabcode/preseqR). This approach builds on the theoretical nonparametric empirical Bayes foundation of **Good and Toulmin (1956)**, to model sequencing saturation and extrapolate to higher sequencing depths. The model implemented in **preseqR** was mirrored here and tailored toward sequencing saturation application. The workflow consists of the following steps:
+## 1. Chao's estimator (recommended)
 
-1. **Extracts CpGs** from BAM files using MethylDackel
-2. **Fits the model implemented by Chao Deng et al** taking in input the observed CpG counts
-3. **Predicts future CpG discovery** using rational function approximations
-4. **Quantifies confidence intervals** through bootstrap resampling (if enabled)
+`methurator gt-estimator` uses the approach of
+[Chao Deng et al. (2018)](https://arxiv.org/abs/1607.02804), as implemented in
+[preseqR](https://github.com/smithlabcode/preseqR). It builds on the
+nonparametric empirical Bayes foundation of **Good and Toulmin (1956)** to model
+sequencing saturation and extrapolate it to higher depths. The preseqR model
+was reimplemented here and adapted to CpG saturation:
 
-The extrapolation factor (t) represents the ratio of hypothetical total reads to actual observed reads. Values of t ≤ 1 correspond to **interpolation** (between observed data points), while t > 1 represents **extrapolation** (prediction beyond observed depth).
+1. **Extract CpGs** from the BAM file with MethylDackel.
+2. **Fit the Chao Deng et al. model** to the observed CpG counts.
+3. **Predict future CpG discovery** with rational function approximations.
+4. **Compute confidence intervals** with bootstrap resampling (if `--compute_ci` is set).
 
-For a given coverage level:
+The **extrapolation factor** `t` is the ratio of a hypothetical total number of
+reads to the observed number of reads:
 
-- At t = 1: prediction matches observed CpGs, and the number of reads at full sequencing depth is reported in the summary file
-- As t increases: predictions approach the theoretical asymptote (maximum CpGs at t = 1000, shown in the plot and used for saturation calculation)
+- `t ≤ 1` is **interpolation** (within the observed depth); `t > 1` is **extrapolation**.
+- At `t = 1` the prediction matches the observed CpGs; the number of reads at full depth is reported in the summary file.
+- As `t` grows, the predictions approach the **asymptote**, the theoretical maximum number of CpGs (computed at `t = 1000`), which is used to compute saturation.
 
-### 2. Downsample approach
+## 2. Downsampling
 
-To calculate the **sequencing saturation** of an DNAm sample when using the `downsample` command, we adopt the following strategy. For each sample, we downsample it according to 4 different percentages (default: `0.1,0.2,0.4,0.6,0.8`). Then, we compute the number of **unique CpGs covered by at least 3 reads** and the **number of reads** at each downsampling percentage.
+`methurator downsample` subsamples each BAM file to a set of fractions
+(default: `0.1,0.2,0.4,0.6,0.8`). At each fraction it counts the **number of
+reads** and the **number of unique CpGs covered by at least the minimum coverage**
+(default: 3 reads).
 
-We then fit the following curve using the `scipy.optimize.curve_fit` function:
+It then fits an arctangent curve with `scipy.optimize.curve_fit`:
 
 $$
 y = \beta_0 \cdot \arctan(\beta_1 \cdot x)
 $$
 
-We chose the **arctangent function** because it exhibits an **asymptotic growth** similar to sequencing saturation.
-For large values of $\text{x}$ (as $\text{x} \to \infty$), the asymptote corresponds to the theoretical maximum number of **unique CpGs covered by at least 3 reads** and can be computed as:
+The arctangent grows asymptotically, like sequencing saturation. As
+$x \to \infty$, it tends to the theoretical maximum number of CpGs:
 
 $$
 \text{asymptote} = \beta_0 \cdot \frac{\pi}{2}
 $$
 
-Finally, the **sequencing saturation value** can be calculated as following:
+The **sequencing saturation** is then:
 
 $$
-\text{Saturation} = \frac{\text{Number of unique CpGs (≥3 counts)}}{\text{Asymptote}}
+\text{Saturation} = \frac{\text{Number of unique CpGs (≥ minimum coverage)}}{\text{Asymptote}}
 $$
 
-This approach allows estimation of the theoretical **maximum number of CpGs** that can be detected given an infinite sequencing depth, and quantifies how close the sample is to reaching sequencing saturation.
+This estimates the maximum number of CpGs that infinite sequencing depth could
+detect, and how close the sample already is to it.

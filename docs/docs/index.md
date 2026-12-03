@@ -1,45 +1,43 @@
 # 🧬 methurator
 
 **methurator** is a Python package to estimate **CpG sequencing saturation**
-for DNA methylation sequencing data. It supports two complementary approaches:
+for DNA methylation sequencing data: how many more CpGs you would detect if you
+sequenced deeper, and how close a sample already is to the maximum.
 
-1. Chao's estimator (recommended)
-2. Empirical downsampling
+It supports two complementary approaches:
 
----
+1. **Chao's estimator** (`gt-estimator`, recommended): extrapolates CpG discovery beyond the observed depth from a single BAM.
+2. **Empirical downsampling** (`downsample`): subsamples the BAM and fits a saturation curve.
 
 ## Key features
 
-- Extrapolate CpG discovery beyond observed sequencing depth
-- Compute theoretical asymptotes
+- Extrapolate CpG discovery beyond the observed sequencing depth
+- Compute the theoretical asymptote (maximum number of detectable CpGs)
 - Optional bootstrap confidence intervals
 - Interactive HTML plots
-- BioConda and BioContainer support
+- Available on PyPI, Bioconda and as a BioContainer
 
----
+## Supported data
 
-## Installation
+methurator only needs an aligned, coordinate-sorted BAM file. It **counts the
+reads covering each CpG**; it does not use the methylation calls. That count is
+the same whichever conversion chemistry was used, so methurator works on:
 
-### Pip
-!!! note "Dependencies"
-    If you install _methurator_ via pip, be sure to install its dependencies
-    [SAMtools](https://www.htslib.org/) and
-    [MethylDackel](https://github.com/dpryan79/MethylDackel).
+| Protocol                                     | Notes                                                                  |
+| -------------------------------------------- | ---------------------------------------------------------------------- |
+| WGBS / bisulfite sequencing                  | e.g. Bismark or bwa-meth alignments                                    |
+| Enzymatic conversion (EM-seq)                | same as WGBS                                                           |
+| RRBS                                         | add `--rrbs` so duplicate reads are kept                               |
+| **TAPS**                                     | methylated C is converted instead of unmethylated C; coverage is the same |
+| **Illumina 5-Base**                          | e.g. bwa-mem / bwa-mem3 alignments                                     |
 
-```bash
-pip install methurator
-```
+## Where to next?
 
-### BioConda
+<div class="grid cards" markdown>
 
-```bash
-conda create -n methurator_env conda::methurator
-conda activate methurator_env
-```
+- :material-download: **[Installation](installation.md)**: pip, Bioconda or Docker
+- :material-rocket-launch: **[Quick start](quickstart.md)**: run your first saturation analysis
+- :material-file-tree: **[Output files](output.md)**: what is in the summary YAML
+- :material-function-variant: **[Methodology](methodology.md)**: how saturation is estimated
 
-### BioContainer
-
-```bash
-docker pull quay.io/biocontainers/methurator:2.1.1--pyhdfd78af_0
-docker run quay.io/biocontainers/methurator:2.1.1--pyhdfd78af_0 methurator -h
-```
+</div>

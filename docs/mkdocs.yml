@@ -3,42 +3,72 @@ site_description: Estimate CpG sequencing saturation for DNA methylation data
 site_url: https://vibtobilab.github.io/methurator/
 repo_url: https://github.com/VIBTOBIlab/methurator
 repo_name: VIBTOBIlab/methurator
+edit_uri: edit/main/docs/docs/
 
 theme:
-  name: readthedocs
+  name: material
   font:
     text: Merriweather Sans
     code: Red Hat Mono
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+    - content.tabs.link
   palette:
-    # Dark Mode
-    - scheme: slate
-      toggle:
-        icon: material/weather-sunny
-        name: Dark mode
-      primary: green
-      accent: deep purple
-    # Light Mode
-    - scheme: default
+    # Light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: deep orange
       toggle:
         icon: material/weather-night
-        name: Light mode
-      primary: blue
+        name: Switch to dark mode
+    # Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
       accent: deep orange
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+
+extra:
+  # Version selector, fed by the versions.json that mike writes to gh-pages
+  version:
+    provider: mike
+    default: latest
 
 nav:
   - Home: index.md
-  - Quick Start: quickstart.md
-  - Example Workflow: workflow.md
-  - Methodology: methodology.md
+  - Getting started:
+      - Installation: installation.md
+      - Quick start: quickstart.md
+      - Example workflow: workflow.md
   - Commands:
       - gt-estimator: commands/gt_estimator.md
       - downsample: commands/downsample.md
       - plot: commands/plot.md
+  - Output files: output.md
+  - Methodology: methodology.md
+  - Changelog: https://github.com/VIBTOBIlab/methurator/blob/main/CHANGELOG.md
 
 markdown_extensions:
+  - toc:
+      permalink: true
   - pymdownx.arithmatex:
       generic: true
   - attr_list
+  - md_in_html
+  - tables
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
@@ -59,9 +89,10 @@ markdown_extensions:
   - pymdownx.details
 
 extra_javascript:
+  - javascripts/mathjax.js
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
 
 plugins:
   - search
 
-copyright: Copyright (c) 2025 Edoardo Giuili, TOBI lab
+copyright: Copyright &copy; 2025 Edoardo Giuili, TOBI lab
