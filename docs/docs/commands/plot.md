@@ -1,4 +1,8 @@
-## `plot` command
+# `plot`
+
+```bash
+methurator plot [OPTIONS]
+```
 
 | Argument          | Description                      | Default    |
 | ----------------- | -------------------------------- | ---------- |

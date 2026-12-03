@@ -1,31 +1,38 @@
-## Example Workflow
+# Example workflow
 
-### Using Chao Estimator (Recommended)
+=== "Chao's estimator (recommended)"
 
-```bash
-# Run Chao estimator on BAM file
-methurator gt-estimator --genome hg19 my_sample.bam --compute_ci
+    ```bash
+    # Run Chao's estimator on a BAM file, with bootstrap confidence intervals
+    methurator gt-estimator --genome hg19 my_sample.bam --compute_ci
 
-# Generate plots from the results
-methurator plot --summary output/methurator_summary.yml
-```
+    # Plot the results
+    methurator plot --summary output/methurator_summary.yml
+    ```
 
-Example plot preview (also available as interactive html file [here](https://github.com/VIBTOBIlab/methurator/tree/main/docs/images/example_gt.html)):
+    ![Saturation curve from gt-estimator](images/example_gt.png)
 
-![Plot preview](https://raw.githubusercontent.com/VIBTOBIlab/methurator/main/docs/images/example_gt.png)
+    [:material-open-in-new: Open the interactive plot](images/example_gt.html){ .md-button target="_blank" }
 
-### Using Downsample
+=== "Downsampling"
 
-```bash
-# Downsample BAM file
-methurator downsample --genome hg19 my_sample.bam
+    ```bash
+    # Downsample the BAM file
+    methurator downsample --genome hg19 my_sample.bam
 
-# Generate plots from the results
-methurator plot --summary output/methurator_summary.yml
-```
+    # Plot the results
+    methurator plot --summary output/methurator_summary.yml
+    ```
 
-The output plots will be saved in `output/plots/` as interactive HTML files showing the CpG predictions, the asymptote (theoretical maximum CpGs at t = 1000), the number of reads at each t, and confidence intervals (if enabled). The asymptote is now also used to compute the saturation values.
+    ![Saturation curve from downsample](images/example.png)
 
-Example plot preview (also available as interactive html file [here](https://github.com/VIBTOBIlab/methurator/tree/main/docs/images/example.html)):
+    [:material-open-in-new: Open the interactive plot](images/example.html){ .md-button target="_blank" }
 
-![Plot preview](https://raw.githubusercontent.com/VIBTOBIlab/methurator/main/docs/images/example.png)
+## Reading the plot
+
+The plots are saved in `output/plots/` as interactive HTML files. They show:
+
+- the predicted number of CpGs as a function of sequencing depth
+- the **asymptote**: the theoretical maximum number of CpGs (at `t = 1000`), which is also used to compute the saturation values
+- the number of reads at each `t`
+- confidence intervals, if they were computed
